@@ -24,7 +24,7 @@ resources:
   - ../base
 images:
   - name: app-image
-    newName: ghcr.io/example/app-template
+    newName: ghcr.io/example/notes-demo
     newTag: validate
 YAML
 

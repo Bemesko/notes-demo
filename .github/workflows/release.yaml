@@ -17,7 +17,7 @@ jobs:
       packages: write
     uses: Bemesko/homelab/.github/workflows/lib-app-release.yaml@v1
     with:
-      name: app-template
+      name: notes-demo
       # The template is not an app of the cluster: only the apps generated from it ask the homelab for their catalog entry.
       homelab-dispatch-client-id: ${{ github.repository != 'bernats-homelab/repotpl-k8s-app' && vars.HOMELAB_DISPATCH_CLIENT_ID || '' }}
     secrets:

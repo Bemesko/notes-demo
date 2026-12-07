@@ -1,6 +1,6 @@
 # The inner loop (make dev): the app's Postgres and the collector, the same kind of throwaway objects the platform gives
 # an app in the cluster (pipelines/fixtures/platform in bernats-homelab/homelab, docs/adr/033). Nothing here is production.
-name: app-template-dev
+name: notes-demo-dev
 
 services:
   db:

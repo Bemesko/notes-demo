@@ -53,7 +53,7 @@ jobs:
     needs: [checks]
     uses: Bemesko/homelab/.github/workflows/lib-app-ci.yaml@v1
     with:
-      name: app-template
+      name: notes-demo
       smoke-path: /api/notes
       smoke-expect: "[]"
       telemetry-expect: |

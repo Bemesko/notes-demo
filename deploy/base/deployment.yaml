@@ -1,10 +1,10 @@
 # The app as the platform runs it (docs/adr/033). The platform gives the namespace, the database (the Secret
-# app-template-postgres-app), the sign-in and the telemetry settings (the ConfigMap app-template-otel, optional);
+# notes-demo-postgres-app), the sign-in and the telemetry settings (the ConfigMap notes-demo-otel, optional);
 # this file only says how the app runs. The image is the placeholder app-image: the platform sets its tag and digest.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: app-template
+  name: notes-demo
 spec:
   replicas: 1
   selector:
@@ -28,14 +28,14 @@ spec:
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
-                  name: app-template-postgres-app
+                  name: notes-demo-postgres-app
                   key: uri
             - name: OTEL_SERVICE_NAME
-              value: app-template
+              value: notes-demo
           envFrom:
             # The telemetry settings (endpoint, resource attributes) come from the platform; without them the app runs.
             - configMapRef:
-                name: app-template-otel
+                name: notes-demo-otel
                 optional: true
           # /healthz only says the process runs. /readyz answers 503 while the database does not, so the pod leaves the
           # Service without being restarted (the database is not the app's fault).

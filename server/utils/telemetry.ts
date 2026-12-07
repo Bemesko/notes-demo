@@ -2,7 +2,7 @@
 // (otel/instrumentation.mjs); server/plugins/telemetry.ts names it after the route.
 import { SpanKind, SpanStatusCode, trace, type Span, type Tracer } from '@opentelemetry/api'
 
-const tracer: Tracer = trace.getTracer('app-template')
+const tracer: Tracer = trace.getTracer('notes-demo')
 
 // Records an error on a span and fails it. Used for every 5xx and every failed query.
 export function registrarErro(span: Span | undefined, error: unknown): void {

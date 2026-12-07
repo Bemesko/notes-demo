@@ -8,7 +8,7 @@ export PATH := $(HOME)/.local/bin:$(PATH)
 
 # Renovate updates this digest through the regex manager of renovate.json (the Dockerfile has its own).
 NODE_IMAGE := node:26.13.0-alpine@sha256:8996bb5821d62a8fd9bb27c1cb07462f3fdce6e47d640c6a881ead0b064ce216
-COMPOSE_PROJECT := app-template-dev
+COMPOSE_PROJECT := notes-demo-dev
 NODE_RUN := docker run --rm -v $(CURDIR):/app -w /app $(NODE_IMAGE)
 # The integration tests and the e2e reach the dev Postgres on 127.0.0.1 (compose.yaml publishes it): host network.
 TEST_DATABASE_URL := postgres://app:app@127.0.0.1:5432/app

@@ -1,5 +1,5 @@
 {
-  "name": "app-template",
+  "name": "notes-demo",
   "private": true,
   "type": "module",
   "description": "A Nuxt 4 app on the homelab platform (docs/adr/033): one Postgres, /healthz and /readyz, telemetry.",

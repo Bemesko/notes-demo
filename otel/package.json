@@ -1,5 +1,5 @@
 {
-  "name": "app-template-otel",
+  "name": "notes-demo-otel",
   "private": true,
   "type": "module",
   "description": "The OpenTelemetry SDK of the app, loaded before the server (otel/instrumentation.mjs). Kept out of the Nitro bundle.",

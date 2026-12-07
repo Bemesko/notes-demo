@@ -34,7 +34,7 @@ if (!endpoint || disabled) {
   const sdk = new NodeSDK({
     // OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES (the env detector) take precedence.
     resource: resourceFromAttributes({
-      'service.name': process.env.OTEL_SERVICE_NAME ?? 'app-template',
+      'service.name': process.env.OTEL_SERVICE_NAME ?? 'notes-demo',
       'service.version': process.env.NUXT_APP_VERSION ?? 'dev',
     }),
     traceExporter: new OTLPTraceExporter(),

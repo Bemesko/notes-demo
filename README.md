@@ -9,7 +9,7 @@ Postgres and its backup, the Ingress, the sign-in, the probes and the SLO. The d
 
 | Path | Use |
 | --- | --- |
-| `deploy/base/` | A Deployment and a Service named `app-template` (renamed by `scripts/init.sh`). Nothing else: no Ingress, no Secret, no Postgres. |
+| `deploy/base/` | A Deployment and a Service named `notes-demo` (renamed by `scripts/init.sh`). Nothing else: no Ingress, no Secret, no Postgres. |
 | `deploy/base/kustomization.yaml` | No `images:` block. The placeholder image `app-image` is replaced by the platform with the tag and digest of the release. |
 | `DATABASE_URL` | Required. Read from the Secret `<name>-postgres-app`, key `uri`, which the platform creates. |
 | `ConfigMap <name>-otel` | Optional: the OpenTelemetry settings. The app reads them as environment variables. |

@@ -70,7 +70,7 @@ test('the migrations are the ones locked (a published migration is never edited)
 test('the deployment stays inside the platform contract (docs/adr/033)', () => {
   const deployment = read('deploy/base/deployment.yaml')
   assert.match(deployment, /image: app-image/)
-  assert.match(deployment, /name: app-template-postgres-app/)
+  assert.match(deployment, /name: notes-demo-postgres-app/)
   assert.match(deployment, /path: \/readyz/)
   assert.doesNotMatch(read('deploy/base/kustomization.yaml'), /^images:/m)
   assert.doesNotMatch(read('deploy/base/kustomization.yaml'), /^namespace:/m)
