@@ -1,0 +1,24 @@
+name: release
+
+# A version tag (vX.Y.Z) on the default branch is the release (docs/adr/033). The shared workflow builds the image
+# ghcr.io/<repository>:<tag>, makes the GitHub Release and tells the homelab, which opens the pull request that puts the
+# version on the cluster. Without the dispatch variables the notice is skipped and the release still happens. Only the
+# owner of the repository can create these tags (the release-tags ruleset).
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions: {}
+
+jobs:
+  release:
+    permissions:
+      contents: write
+      packages: write
+    uses: Bemesko/homelab/.github/workflows/lib-app-release.yaml@v1
+    with:
+      name: app-template
+      # The template is not an app of the cluster: only the apps generated from it ask the homelab for their catalog entry.
+      homelab-dispatch-client-id: ${{ github.repository != 'bernats-homelab/repotpl-k8s-app' && vars.HOMELAB_DISPATCH_CLIENT_ID || '' }}
+    secrets:
+      homelab-dispatch-private-key: ${{ github.repository != 'bernats-homelab/repotpl-k8s-app' && secrets.HOMELAB_DISPATCH_PRIVATE_KEY || '' }}

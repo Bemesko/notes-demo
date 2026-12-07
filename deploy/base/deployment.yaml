@@ -1,0 +1,66 @@
+# The app as the platform runs it (docs/adr/033). The platform gives the namespace, the database (the Secret
+# app-template-postgres-app), the sign-in and the telemetry settings (the ConfigMap app-template-otel, optional);
+# this file only says how the app runs. The image is the placeholder app-image: the platform sets its tag and digest.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-template
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {}
+  template:
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: app-image
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: app-template-postgres-app
+                  key: uri
+            - name: OTEL_SERVICE_NAME
+              value: app-template
+          envFrom:
+            # The telemetry settings (endpoint, resource attributes) come from the platform; without them the app runs.
+            - configMapRef:
+                name: app-template-otel
+                optional: true
+          # /healthz only says the process runs. /readyz answers 503 while the database does not, so the pod leaves the
+          # Service without being restarted (the database is not the app's fault).
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+          resources:
+            requests:
+              cpu: 25m
+              memory: 96Mi
+            limits:
+              memory: 384Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

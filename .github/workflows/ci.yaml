@@ -1,0 +1,84 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Lint, unit, architecture, contract and the manifests: the same commands as on the laptop (make test).
+  checks:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Tools (pinned versions and sha256)
+        run: ./scripts/setup-tools.sh && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: make test
+        run: make test
+
+  # The built server against a fresh database per test file (make integration starts the Postgres of compose.yaml).
+  integration:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: make integration
+        run: make integration
+
+  # The production build in a phone-sized browser (make e2e runs Playwright in the image pinned in the Makefile).
+  e2e:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: make e2e
+        run: make e2e
+
+  # Contract of deploy/base, a k3s cluster with what the platform gives an app, /healthz, /readyz and the telemetry:
+  # the shared workflow of the homelab (docs/adr/033). Its name must be the app's name (scripts/init.sh rewrites it).
+  app:
+    needs: [checks]
+    uses: Bemesko/homelab/.github/workflows/lib-app-ci.yaml@v1
+    with:
+      name: app-template
+      smoke-path: /api/notes
+      smoke-expect: "[]"
+      telemetry-expect: |
+        GET /api/notes
+        SELECT note
+
+  # The template itself: scripts/init.sh must turn it into an app (run on a copy, with another origin).
+  init-smoke:
+    if: github.repository == 'bernats-homelab/repotpl-k8s-app'
+    needs: [checks]
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Pretend to be a generated repository
+        run: git remote set-url origin https://github.com/example-org/demo-app.git
+      - name: scripts/init.sh demo-app
+        run: ./scripts/init.sh demo-app
+      - name: The placeholder is gone and the manifests still validate
+        run: |
+          placeholder="app-""template"
+          if grep -rn --exclude-dir=.git --exclude-dir=node_modules "${placeholder}" .; then
+            echo "::error::the placeholder is still in the tree"
+            exit 1
+          fi
+          ./scripts/setup-tools.sh kubeconform kube-linter kustomize && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          make validate

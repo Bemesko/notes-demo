@@ -1,0 +1,10 @@
+title = "repotpl-k8s-app"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "tailnet-name"
+description = "Tailnet name (*.ts.net) identifies the private network"
+regex = '''[a-z0-9-]+\.ts\.net'''
+keywords = ["ts.net"]
